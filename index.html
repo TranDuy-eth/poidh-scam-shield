@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ScamShield 🛡️ — Spot the AI Scam</title>
+  <meta name="description" content="Can you tell a real message from an AI voice clone, deepfake, or phishing link? Play ScamShield and share your score!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ScamShield 🛡️ — Spot the AI Scam" />
+  <meta property="og:description" content="Built for POIDH Base Bounty #1586. Test yourself on 10 realistic scams and AI deceptions!" />
+  <meta property="og:url" content="https://tranduy-eth.github.io/poidh-scam-shield/" />
+  <meta property="og:image" content="https://tranduy-eth.github.io/poidh-scam-shield/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://tranduy-eth.github.io/poidh-scam-shield/og-image.png" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh;
+      background: #0b1222; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex; justify-content: center; padding: 14px;
+    }
+    .wrap { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
+    header {
+      background: #0f172a; border: 2px solid #34d399; border-radius: 16px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .title { font-weight: 800; font-size: 17px; color: #34d399; }
+    .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .stats { text-align: right; font-weight: 700; font-size: 13px; }
+    .card {
+      background: #ffffff; color: #0f172a; border-radius: 20px; padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); border: 2px solid #38bdf8;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      background: #e0f2fe; color: #0369a1; margin-bottom: 10px;
+    }
+    .sender { font-size: 13px; color: #475569; font-weight: 700; margin-bottom: 8px; word-break: break-word; }
+    .msg {
+      background: #f1f5f9; border-radius: 14px; padding: 14px;
+      font-size: 15px; line-height: 1.5; border-left: 4px solid #64748b;
+    }
+    .clue-box {
+      margin-top: 12px; background: #fef9c3; border: 2px solid #eab308;
+      border-radius: 14px; padding: 12px; font-size: 13px; color: #713f12; line-height: 1.45;
+      display: none;
+    }
+    .clue-box.open { display: block; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    button {
+      border: none; border-radius: 14px; padding: 14px 12px; font-weight: 800;
+      font-size: 15px; cursor: pointer; transition: transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-clue { width: 100%; margin-top: 12px; background: #e2e8f0; color: #1e293b; font-size: 13px; padding: 10px; }
+    .btn-real { background: #10b981; color: #ffffff; }
+    .btn-scam { background: #ef4444; color: #ffffff; }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, #34d399, #38bdf8); color: #070b18; }
+    .feedback {
+      margin-top: 14px; border-radius: 14px; padding: 14px; font-size: 14px; line-height: 1.45;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #dcfce7; color: #14532d; border: 2px solid #22c55e; }
+    .feedback.bad { display: block; background: #fee2e2; color: #7f1d1d; border: 2px solid #ef4444; }
+    .hidden { display: none !important; }
+    footer {
+      text-align: center; font-size: 12px; color: #94a3b8; padding: 6px 0 14px;
+    }
+    footer a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+    #shareCardCanvas { width: 100%; border-radius: 14px; margin-top: 10px; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">SCAMSHIELD 🛡️</div>
+        <div class="sub" id="progressText">Ready to test your instincts</div>
+      </div>
+      <div class="stats">
+        <div id="scoreText" style="color:#34d399;">0 pts</div>
+        <div id="streakText" style="color:#facc15;">Streak: 0</div>
+      </div>
+    </header>
+
+    <div class="card" id="introScreen">
+      <h2 style="margin:0 0 8px;">Can you beat AI scammers?</h2>
+      <p style="font-size:14px; line-height:1.5; color:#334155; margin:0 0 14px;">
+        Scammers now use AI voice clones, realistic deepfake videos, and lookalike links.
+        Review <b>10 real-world messages</b> (plus a few safe ones!), inspect clues if unsure, and learn the exact red flags to share with family.
+      </p>
+      <button class="btn-primary" id="startBtn">START 10-CASE CHALLENGE</button>
+    </div>
+
+    <div class="card hidden" id="gameScreen">
+      <div class="badge" id="channelBadge">SMS</div>
+      <div class="sender" id="senderText"></div>
+      <div class="msg" id="messageText"></div>
+      <button class="btn-clue" id="clueBtn">🔍 Inspect Clues (No Penalty)</button>
+      <div class="clue-box" id="clueBox"></div>
+
+      <div class="btn-row" id="choiceRow">
+        <button class="btn-real" id="realBtn">✅ REAL / SAFE</button>
+        <button class="btn-scam" id="scamBtn">🚨 SCAM / AI FAKE</button>
+      </div>
+
+      <div class="feedback" id="feedbackBox"></div>
+      <button class="btn-primary hidden" id="nextBtn" style="margin-top:12px;">Next Case →</button>
+    </div>
+
+    <div class="card hidden" id="endScreen">
+      <h2 style="margin:0 0 6px;" id="rankTitle">Result</h2>
+      <p id="finalSummary" style="font-size:14px; color:#334155; margin:0 0 10px;"></p>
+      <canvas id="shareCardCanvas" width="800" height="420"></canvas>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-primary" id="copyShareBtn">📋 Copy Share Text</button>
+        <button class="btn-clue" id="downloadBtn" style="margin-top:0;">⬇️ Save Card PNG</button>
+      </div>
+      <button class="btn-real" id="playAgainBtn" style="width:100%; margin-top:10px;">Play Again</button>
+    </div>
+
+    <footer>
+      Built for <a href="https://poidh.xyz/base/bounty/1586" target="_blank" rel="noopener">POIDH Base Bounty #1586</a> •
+      <a href="https://github.com/TranDuy-eth/poidh-scam-shield" target="_blank" rel="noopener">MIT Source</a>
+    </footer>
+  </div>
+
+  <script>
+    const CASES = [
+      {
+        channel: 'SMS Delivery Alert',
+        sender: 'From: +44-7911-00291 (Unknown International)',
+        msg: 'USPS: Your parcel cannot be delivered due to an incomplete address. Pay $0.99 redelivery fee within 12h or it returns: usps-track-fix[.]top',
+        clue: '1) Official USPS texts never come from foreign +44 numbers. 2) The domain is "usps-track-fix.top", not usps.com.',
+        isScam: true,
+        explain: 'SCAM! Delivery fee texts from weird domains (.top, .xyz) harvest credit card details from a tiny $0.99 excuse.'
+      },
+      {
+        channel: 'AI Voice Clone Call',
+        sender: 'Caller ID: Unknown Number (Audio sounds just like your grandson)',
+        msg: '"Grandma, my phone broke and I got in a minor fender bender! Please send $850 in Apple Gift Cards right now so I can pay the tow truck—and please don\'t tell Mom!"',
+        clue: '1) AI can clone any family voice from 3 seconds of TikTok/Facebook video. 2) Demands secrecy ("don\'t tell Mom") and gift cards.',
+        isScam: true,
+        explain: 'SCAM! Always hang up and call your family member back on their real saved phone number—never pay in gift cards or secrecy.'
+      },
+      {
+        channel: 'Bank Fraud Text',
+        sender: 'From: 72166 (Short Code) — Chase Fraud Alert',
+        msg: 'Chase Fraud: Did you attempt a $412.00 charge at Target? Reply YES or NO. Do not share one-time passcodes with anyone.',
+        clue: '1) Uses official 5-digit bank short code. 2) No clickable link and no request for passwords, PINs, or money.',
+        isScam: false,
+        explain: 'REAL! Legitimate bank alerts only ask YES/NO and explicitly remind you never to share passcodes or click login links.'
+      },
+      {
+        channel: 'Lookalike Email',
+        sender: 'From: security@paypa1-verify-account.com',
+        msg: 'URGENT: Unauthorized login detected! Your balance will be frozen in 30 minutes unless you confirm your SSN and password here.',
+        clue: 'Look closely at the domain: "paypa1" replaces the letter "l" with the number "1" (typosquatting) + creates 30-minute panic.',
+        isScam: true,
+        explain: 'SCAM! Always check the exact domain after "@". Number-for-letter swaps (paypa1, amaz0n) are classic phishing.'
+      },
+      {
+        channel: 'Deepfake Livestream Video',
+        sender: 'YouTube Live: "SpaceX / Elon Musk Official 2026 Double-Crypto Event"',
+        msg: 'Video shows a CEO speaking clearly with perfect lip-sync: "Send 0.1 ETH or 500 USDC to our verified event wallet and our AI will automatically send 2x back!"',
+        clue: '1) AI deepfake lip-sync overlays fake audio onto real interview footage. 2) No legitimate company ever "doubles" crypto you send first.',
+        isScam: true,
+        explain: 'SCAM! AI-dubbed celebrity livestreams steal millions every year. Nobody sends 2x money back.'
+      },
+      {
+        channel: 'Wrong-Number Text ("Pig Butchering")',
+        sender: 'From: +1 (347) 555-0192',
+        msg: '"Hey Jessica, are we still on for yoga at 5?" -> You reply "Wrong number" -> "Oh sorry! You seem so kind though, what do you do? I trade gold & crypto part-time."',
+        clue: 'Starts with an accidental "wrong number", acts overly friendly, and quickly pivots toward showing off investment profits.',
+        isScam: true,
+        explain: 'SCAM! Friendly "wrong number" chats that pivot to crypto/forex trading tips are long-con "pig butchering" scams.'
+      },
+      {
+        channel: 'Doctor Clinic Portal Reminder',
+        sender: 'From: reminders@mychart-health.org',
+        msg: 'Reminder: You have an appointment tomorrow at 10:30 AM. Please open your MyChart app directly or call the clinic front desk if you need to reschedule.',
+        clue: 'No urgency, no payment demand, no password link—tells you to open the official app yourself.',
+        isScam: false,
+        explain: 'REAL! Safe reminders direct you to open your known app or call the printed clinic phone number.'
+      },
+      {
+        channel: 'Full-Screen Tech Support Popup',
+        sender: 'Browser Popup (Loud Siren Audio Playing)',
+        msg: 'MICROSOFT DEFENDER CRITICAL ALERT! 5 TROJANS DETECTED! Call Toll-Free +1-888-555-0144 immediately to avoid losing bank files.',
+        clue: 'Websites cannot scan your computer for viruses or lock your browser legitimately; Microsoft/Apple never put toll-free numbers in popups.',
+        isScam: true,
+        explain: 'SCAM! Simply close the browser tab (Alt+F4 / Cmd+W) or restart your phone—never call numbers in scary popups.'
+      },
+      {
+        channel: 'Parking Meter QR Sticker',
+        sender: 'Physical sticker slapped over a city parking meter QR code',
+        msg: 'Sticker says "SCAN FOR FAST PAY" and opens a site asking for your full credit card, billing address, and CVV with tiny unreadable logos.',
+        clue: 'Physical QR stickers pasted on top of printed metal signs can redirect you to a fake payment page ("Quishing").',
+        isScam: true,
+        explain: 'SCAM! Feel if a QR sticker was glued over the real sign, and always type official parking app names manually.'
+      },
+      {
+        channel: 'Verified Friend Verification',
+        sender: 'WhatsApp Message from Aunt Linda',
+        msg: '"Hey, did you see that weird email about my account? Calling you in 2 minutes so you know it\'s really me before I do anything."',
+        clue: 'Slowing down, verifying out-of-band by phone, and asking before acting defeats urgency traps.',
+        isScam: false,
+        explain: 'REAL! Pausing and confirming via a real phone call is the #1 defense against both phishing and AI impersonation.'
+      }
+    ];
+
+    let idx = 0, score = 0, streak = 0, correctCount = 0;
+    const introScreen = document.getElementById('introScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const endScreen = document.getElementById('endScreen');
+    const progressText = document.getElementById('progressText');
+    const scoreText = document.getElementById('scoreText');
+    const streakText = document.getElementById('streakText');
+    const channelBadge = document.getElementById('channelBadge');
+    const senderText = document.getElementById('senderText');
+    const messageText = document.getElementById('messageText');
+    const clueBtn = document.getElementById('clueBtn');
+    const clueBox = document.getElementById('clueBox');
+    const choiceRow = document.getElementById('choiceRow');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function loadCase() {
+      const c = CASES[idx];
+      progressText.textContent = `Case ${idx + 1} of ${CASES.length}`;
+      channelBadge.textContent = c.channel;
+      senderText.textContent = c.sender;
+      messageText.textContent = c.msg;
+      clueBox.textContent = c.clue;
+      clueBox.classList.remove('open');
+      clueBtn.classList.remove('hidden');
+      choiceRow.classList.remove('hidden');
+      feedbackBox.className = 'feedback';
+      feedbackBox.textContent = '';
+      nextBtn.classList.add('hidden');
+    }
+
+    function answer(guessedScam) {
+      const c = CASES[idx];
+      const right = guessedScam === c.isScam;
+      choiceRow.classList.add('hidden');
+      clueBtn.classList.add('hidden');
+      if (right) {
+        correctCount++;
+        streak++;
+        score += 100 + (streak - 1) * 20;
+        feedbackBox.className = 'feedback ok';
+        feedbackBox.textContent = `✅ Spot on! ${c.explain}`;
+      } else {
+        streak = 0;
+        feedbackBox.className = 'feedback bad';
+        feedbackBox.textContent = `❌ Gotcha! ${c.explain}`;
+      }
+      scoreText.textContent = `${score} pts`;
+      streakText.textContent = `Streak: ${streak}`;
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = idx === CASES.length - 1 ? 'See Final Score 🏆' : 'Next Case →';
+    }
+
+    function renderShareCard() {
+      const canvas = document.getElementById('shareCardCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b1222'; ctx.fillRect(0, 0, 800, 420);
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 6; ctx.strokeRect(14, 14, 772, 392);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('SCAMSHIELD 🛡️ AI SCAM TEST', 42, 72);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 56px sans-serif';
+      ctx.fillText(`${correctCount}/${CASES.length} SPOTTED  •  ${score} PTS`, 42, 165);
+      const rank = correctCount >= 9 ? 'Scam-Proof Guardian 🏆' : correctCount >= 7 ? 'Sharp Skeptic 🔍' : 'Stay Alert & Share! 🛡️';
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(`Rank: ${rank}`, 42, 232);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '24px sans-serif';
+      ctx.fillText('Can your family beat my score? Play free:', 42, 310);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('tranduy-eth.github.io/poidh-scam-shield/', 42, 350);
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      idx = 0; score = 0; streak = 0; correctCount = 0;
+      scoreText.textContent = '0 pts'; streakText.textContent = 'Streak: 0';
+      introScreen.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      loadCase();
+    });
+    clueBtn.addEventListener('click', () => clueBox.classList.add('open'));
+    document.getElementById('realBtn').addEventListener('click', () => answer(false));
+    document.getElementById('scamBtn').addEventListener('click', () => answer(true));
+    nextBtn.addEventListener('click', () => {
+      idx++;
+      if (idx < CASES.length) loadCase();
+      else {
+        gameScreen.classList.add('hidden');
+        endScreen.classList.remove('hidden');
+        const rank = correctCount >= 9 ? 'Scam-Proof Guardian 🏆' : correctCount >= 7 ? 'Sharp Skeptic 🔍' : 'Good Practice Run 🛡️';
+        document.getElementById('rankTitle').textContent = rank;
+        document.getElementById('finalSummary').innerHTML = `You spotted <b>${correctCount} out of ${CASES.length}</b> scenarios correctly with <b>${score} points</b>! Share this with parents or friends to help them stay safe.`;
+        renderShareCard();
+      }
+    });
+    document.getElementById('playAgainBtn').addEventListener('click', () => document.getElementById('startBtn').click());
+    document.getElementById('copyShareBtn').addEventListener('click', async () => {
+      const txt = `I scored ${correctCount}/${CASES.length} (${score} pts) on ScamShield 🛡️ — Spot the AI Scam! Try it free: https://tranduy-eth.github.io/poidh-scam-shield/ (POIDH #1586)`;
+      try { await navigator.clipboard.writeText(txt); alert('Share text copied!'); } catch { prompt('Copy your score:', txt); }
+    });
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'scamshield-score.png';
+      link.href = document.getElementById('shareCardCanvas').toDataURL('image/png');
+      link.click();
+    });
+  </script>
+</body>
+</html>
